@@ -377,7 +377,23 @@ function sliceTask(){
   const c=stuckTxt.innerText;stuckTxt.innerText=c.includes('Step 1')?steps[1]:c.includes('Step 2')?steps[2]:steps[0];
 }
 
-function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
+function adj(k,v){
+  const prev=S.d[k]||0;
+  S.d[k]=Math.max(0,prev+v);
+  sv();renCnt();
+  if(k==='r'){
+    if(v>0)stuckTxt.innerText='🚽 Output logged ('+(S.d.r||0)+' today)'+((S.d.r||0)%4===0?' — 💧 Sip some water!':'');
+    return;
+  }
+  const pts = (k==='w') ? 0.5 : 1;
+  if(v>0){
+    addWin(k==='w'?'Hydrated! +0.5 ⭐':'Teeth brushed! +1 ⭐');
+    addStars(pts);
+  } else if(v<0 && prev>0){
+    subWin();
+    addStars(-pts);
+  }
+}
 function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-r').innerText=S.d.r||0;document.getElementById('c-t').innerText=S.d.t+'/2'}
 function setToday(){calD.value=td();renEv()}
 function toMin(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m}
@@ -504,18 +520,6 @@ function renShop(){
       </div>`;
   }).join('');
 }
-
-const _adj=adj;adj=function(k,v){
-  const prev=S.d[k]||0;_adj(k,v);
-  if(k==='r'){if(v>0)stuckTxt.innerText='🚽 Output logged ('+(S.d.r||0)+' today)'+((S.d.r||0)%4===0?' — 💧 Sip some water!':'');return;}
-  if(v>0){
-    addWin(k==='w'?'Hydrated! +0.5 ⭐':'Teeth brushed! +1 ⭐');
-    addStars(k==='w'?0.5:1);
-  } else if(v<0&&prev>0){
-    subWin();
-    addStars(k==='w'?-0.5:-1);
-  }
-};
 
 const _togI=togI;togI=function(k,id,fn){
   const x=S[k].find(i=>i.id===id);const was=x?.dn;_togI(k,id,fn);
