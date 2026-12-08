@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MyLifeOS</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--alt:#20242e;--bdr:#2a303d;--txt:#f3f5f8;--mut:#9aa3b2;--acc:#7c5cff;--grn:#2dd4bf;--amb:#fbbf24;--ros:#fb7185;--wed:#4ade80;--st:env(safe-area-inset-top,20px);--sb:env(safe-area-inset-bottom,20px)}
+:root{--bg:#131713;--card:#1b211b;--alt:#242c24;--bdr:#344034;--txt:#eef2eb;--mut:#a3b19f;--acc:#65a36e;--grn:#4ade80;--amb:#e6b86a;--ros:#e58e8e;--wed:#86efac;--st:env(safe-area-inset-top,20px);--sb:env(safe-area-inset-bottom,20px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding:calc(var(--st)+8px) 0 calc(var(--sb)+84px)}
 header{padding:8px 16px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(15,17,21,.95);z-index:20;border-bottom:1px solid var(--bdr)}
@@ -76,20 +76,24 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       </div>
     </div>
 
-    <div class="card">
-      <div class="ch"><span>📅 Schedule, 2 Jobs & Commute</span><button class="sm" onclick="tog('evForm')">+ Add</button></div>
+     <div class="card">
+      <div class="ch"><span>🍄 Shifts & Travel Schedule</span><button class="sm" onclick="tog('evForm')">+ Custom</button></div>
+      <div class="chips">
+        <div class="chip sel" onclick="quickShift('Cookies Fresno','Local Shift','10:00','15')">🍪 + Cookies Fresno</div>
+        <div class="chip sel" onclick="quickShift('Presidential Rep','Brand Demo / Travel','13:00','35')">👑 + Presidential Rep</div>
+      </div>
       <div class="row"><input type="date" id="calD" onchange="renEv()"><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="setToday()">Today</button></div>
       <div id="evForm" style="display:none">
         <div class="chips" id="evCat">
-          <div class="chip sel" data-v="Job 1 (Local)">💼 Job 1</div>
-          <div class="chip" data-v="Job 2 (Travel)">🚗 Job 2 (Travel)</div>
-          <div class="chip" data-v="Commute">⏱️ Commute</div>
-          <div class="chip" data-v="Doctor">🩺 Doctor</div>
-          <div class="chip" data-v="Life">✨ Life</div>
+          <div class="chip sel" data-v="🍪 Cookies Fresno">🍪 Cookies Fresno</div>
+          <div class="chip" data-v="👑 Presidential Rep">👑 Presidential Rep</div>
+          <div class="chip" data-v="🚗 Travel / Commute">🚗 Travel</div>
+          <div class="chip" data-v="🩺 Doctor">🩺 Doctor</div>
+          <div class="chip" data-v="🌿 Personal">🌿 Personal</div>
         </div>
-        <input id="evTit" placeholder="Shift, client, or appointment...">
-        <div class="row"><input type="time" id="evTm" value="09:00"><input type="number" id="evCom" placeholder="Commute mins"></div>
-        <button class="btn" onclick="addEv()">Save Event</button>
+        <input id="evTit" placeholder="Dispensary location, demo details, or note...">
+        <div class="row"><input type="time" id="evTm" value="10:00"><input type="number" id="evCom" placeholder="Commute mins (e.g. 35)"></div>
+        <button class="btn" onclick="addEv()">Save to Schedule</button>
       </div>
       <div id="evList"></div>
     </div>
@@ -146,7 +150,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <input id="wStrain" placeholder="Or type strain name...">
       <div class="lbl">2. Type & Method (Tap or Type Custom)</div>
       <div class="chips" id="wType"><div class="chip w sel" data-v="Hybrid">⚖️ Hybrid</div><div class="chip w" data-v="Indica">🌙 Indica</div><div class="chip w" data-v="Sativa">☀️ Sativa</div><div class="chip w" data-v="CBD/1:1">💚 CBD</div></div>
-      <div class="chips" id="wMeth"><div class="chip w sel" data-v="Flower">🚬 Flower</div><div class="chip w" data-v="Rosin/Dab">🍯 Rosin</div><div class="chip w" data-v="Vape">💨 Vape</div><div class="chip w" data-v="Edible">🍬 Edible</div><div class="chip w" data-v="Tincture">💧 Tincture</div></div>
+            <div class="chips" id="wMeth"><div class="chip w sel" data-v="Joint">🚬 Joint</div><div class="chip w" data-v="Blunt">🤎 Blunt</div><div class="chip w" data-v="Dab">🍯 Dab</div><div class="chip w" data-v="AIO / Vape">💨 AIO / Vape</div></div>
       <input id="wMethTxt" placeholder="Optional: brand, farm, or custom method...">
       <div class="lbl">3. Effects, Terps & Relief</div>
       <div class="chips" id="wEff"><div class="chip w" data-v="Joint Relief">🦴 Joint Relief</div><div class="chip w" data-v="Fibro Calm">🔥 Fibro Calm</div><div class="chip w" data-v="Gut/Nausea">🍲 Gut Ease</div><div class="chip w" data-v="Creative">🎥 Creative</div><div class="chip w" data-v="Focused">🧠 Focused</div><div class="chip w" data-v="Body Melt">😴 Body Melt</div><div class="chip w" data-v="Fruity">🍓 Fruity</div><div class="chip w" data-v="Gassy">⛽ Gassy</div></div>
@@ -329,6 +333,7 @@ function sliceTask(){
 function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
 function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-b').innerText=S.d.b;document.getElementById('c-t').innerText=S.d.t+'/2'}
 function setToday(){calD.value=td();renEv()}
+function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
 function addEv(){const c=document.querySelector('#evCat .sel')?.dataset.v||'Life';S.ev.push({id:Date.now(),dt:calD.value||td(),c,t:evTit.value.trim()||c,tm:evTm.value,cm:evCom.value.trim()});evTit.value='';evCom.value='';evForm.style.display='none';sv();renEv()}
 function renEv(){const d=calD.value||td(),l=S.ev.filter(x=>x.dt===d).sort((a,b)=>(a.tm||'').localeCompare(b.tm||''));evList.innerHTML=l.map(x=>`<div class="log"><div style="display:flex;justify-content:space-between"><span><b>${x.tm}</b> • ${x.c}</span><button class="sm" onclick="del('ev',${x.id},renEv)">✕</button></div><div><b>${x.t}</b></div>${x.cm?`<div style="color:var(--amb);font-size:12px">🚗 Leave ${x.cm}m early</div>`:''}</div>`).join('')||'<div class="sub">Nothing scheduled.</div>'}
 function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v});mealIn.value='';sv();renMl()}
