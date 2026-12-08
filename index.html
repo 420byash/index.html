@@ -422,8 +422,17 @@ function renWins(){
   if(S.wk!==wkKey()){S.wk=wkKey();S.wWin=0;}
   winPill.innerText='✨ '+(S.d.win||0)+' Today • '+(S.wWin||0)+' Wk';
 }
-function togBag(el){el.classList.toggle('sel');if(el.classList.contains('sel'))addWin('Packed! +1 ✨')}
-function resetBag(){document.querySelectorAll('#bagChips .chip').forEach(c=>c.classList.remove('sel'))}
+function saveChips(){
+  S.d.bag=[...document.querySelectorAll('#bagChips .chip.sel')].map(c=>c.innerText);
+  S.d.pam=[...document.querySelectorAll('#pamperChips .chip.sel')].map(c=>c.innerText);
+  sv();
+}
+function renChips(){
+  document.querySelectorAll('#bagChips .chip').forEach(c=>c.classList.toggle('sel',(S.d.bag||[]).includes(c.innerText)));
+  document.querySelectorAll('#pamperChips .chip').forEach(c=>c.classList.toggle('sel',(S.d.pam||[]).includes(c.innerText)));
+}
+function togBag(el){el.classList.toggle('sel');saveChips();if(el.classList.contains('sel'))addWin('Packed! +1 ✨')}
+function resetBag(){document.querySelectorAll('#bagChips .chip').forEach(c=>c.classList.remove('sel'));saveChips()}
 function addWin(msg){
   if(S.wk!==wkKey()){S.wk=wkKey();S.wWin=0;}
   S.d.win=(S.d.win||0)+1;
@@ -432,14 +441,14 @@ function addWin(msg){
   if(msg)stuckTxt.innerText='🎉 '+msg+' ('+S.d.win+' today / '+S.wWin+' this week!)';
 }
 function subWin(){S.d.win=Math.max(0,(S.d.win||0)-1);S.wWin=Math.max(0,(S.wWin||0)-1);sv();renWins();stuckTxt.innerText='↩️ Removed 1 accidental point.'}
-const _adj=adj;adj=function(k,v){const prev=S.d[k]||0;_adj(k,v);if(v>0)addWin(k==='w'?'Hydrated! +1 ✨':k==='b'?'Bottle refill! +1 ✨':'Teeth brushed! +1 ✨');else if(v<0&&prev>0)subWin()};
+const _adj=adj;adj=function(k,v){const prev=S.d[k]||0;_adj(k,v);if(k==='r'){if(v>0)stuckTxt.innerText='🚽 Output logged ('+(S.d.r||0)+' today)'+((S.d.r||0)%4===0?' — 💧 Sip some water!':'');return;}if(v>0)addWin(k==='w'?'Hydrated! +1 ✨':'Teeth brushed! +1 ✨');else if(v<0&&prev>0)subWin()};
 const _togI=togI;togI=function(k,id,fn){const x=S[k].find(i=>i.id===id);const was=x?.dn;_togI(k,id,fn);if(!was)addWin('Task crushed! +1 ✨');else subWin()};
-function togPamper(el,lbl){el.classList.toggle('sel');if(el.classList.contains('sel')){addWin();addWin('Self-care glow up: '+lbl+'! +2 ✨');}else{subWin();subWin();}}
-function resetPamper(){document.querySelectorAll('#pamperChips .chip').forEach(c=>c.classList.remove('sel'))}
+function togPamper(el,lbl){el.classList.toggle('sel');saveChips();if(el.classList.contains('sel')){addWin();addWin('Self-care glow up: '+lbl+'! +2 ✨');}else{subWin();subWin();}}
+function resetPamper(){document.querySelectorAll('#pamperChips .chip').forEach(c=>c.classList.remove('sel'));saveChips()}
 
 function init(){
   ds.innerText=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-  calD.value=td();renWins();chkBak();renCnt();renEv();renMl();renSy();renDc();renStrains();renWeed();renCh();renGl();renHb();
+  calD.value=td();renWins();chkBak();renChips();renCnt();renEv();renMl();renSy();renDc();renStrains();renWeed();renCh();renGl();renHb();
 }
 init();
 </script>
