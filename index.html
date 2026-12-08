@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding:calc(var(--st)+8px) 0 calc(var(--sb)+84px)}
 header{padding:8px 16px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(15,17,21,.95);z-index:20;border-bottom:1px solid var(--bdr)}
-h1{font-size:20px;margin:0} .sub{font-size:12px;color:var(--mut)}
+h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--mut)}
 main{padding:14px;max-width:600px;margin:0 auto}
 .tab{display:none}.tab.active{display:block}
 .card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:14px;margin-bottom:14px}
@@ -48,21 +48,34 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
 <main>
   <section id="t-today" class="tab active">
     <div class="card" style="background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(45,212,191,.14));border-color:var(--acc);text-align:center">
-      <div style="font-size:11px;font-weight:700;color:#c4b5fd">⚡ EXECUTIVE DYSFUNCTION UNBLOCKER</div>
-      <div id="stuckTxt" style="font-size:15px;font-weight:700;margin:8px 0">Brain stuck? Tap for 1 tiny zero-pressure step.</div>
+      <div style="font-size:11px;font-weight:700;color:#c4b5fd">🧠 SMART EXECUTIVE DYSFUNCTION COACH</div>
+      <div class="chips" id="aiMood" style="justify-content:center;margin-top:6px">
+        <div class="chip sel" data-v="auto">✨ Auto-Smart</div>
+        <div class="chip" data-v="flare">🪫 Flare/Bed</div>
+        <div class="chip" data-v="chore">🧹 2-Min Reset</div>
+        <div class="chip" data-v="weed">🌿 Content Spark</div>
+        <div class="chip" data-v="joy">🎮 Dopamine</div>
+      </div>
+      <div id="stuckTxt" style="font-size:15px;font-weight:700;margin:8px 0;min-height:22px">Pick a vibe & tap Generate for 1 tiny step.</div>
       <div class="row">
-        <button class="btn" onclick="pickTask('low')">🪫 Low-Spoon Step</button>
-        <button class="btn" style="background:#0d9488" onclick="pickTask('any')">🎲 Any Micro-Task</button>
+        <button class="btn" onclick="genSmartTask()">🔄 Generate Step</button>
+        <button class="btn" style="background:#0d9488" onclick="sliceTask()">🪚 Slice Tinier</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="customSpark" placeholder="Add your own future micro-task..." style="margin-bottom:0">
+        <button class="sm" style="flex:0 0 auto" onclick="saveSpark()">+ Save</button>
       </div>
     </div>
+
     <div class="card">
-      <div class="ch"><span>💧 Hydration & Basics</span><span class="sub">No-Colon Care</span></div>
+      <div class="ch"><span>💧 Water Hydration & Basics</span><span class="sub">No-Colon Care</span></div>
       <div class="cnts">
-        <div class="cbox"><div class="sub">💧 Water</div><div class="cval" id="c-w">0</div><button class="sm" onclick="adj('w',-1)">-</button> <button class="sm" onclick="adj('w',1)">+</button></div>
-        <div class="cbox"><div class="sub">🧂 Electrolytes</div><div class="cval" id="c-e">0</div><button class="sm" onclick="adj('e',-1)">-</button> <button class="sm" onclick="adj('e',1)">+</button></div>
+        <div class="cbox"><div class="sub">💧 Water Cups</div><div class="cval" id="c-w">0</div><button class="sm" onclick="adj('w',-1)">-</button> <button class="sm" onclick="adj('w',1)">+</button></div>
+        <div class="cbox"><div class="sub">🍼 Bottle Refills</div><div class="cval" id="c-b">0</div><button class="sm" onclick="adj('b',-1)">-</button> <button class="sm" onclick="adj('b',1)">+</button></div>
         <div class="cbox"><div class="sub">🪥 Teeth</div><div class="cval" id="c-t">0/2</div><button class="sm" onclick="adj('t',-1)">-</button> <button class="sm" onclick="adj('t',1)">+</button></div>
       </div>
     </div>
+
     <div class="card">
       <div class="ch"><span>📅 Schedule, 2 Jobs & Commute</span><button class="sm" onclick="tog('evForm')">+ Add</button></div>
       <div class="row"><input type="date" id="calD" onchange="renEv()"><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="setToday()">Today</button></div>
@@ -80,9 +93,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       </div>
       <div id="evList"></div>
     </div>
+
     <div class="card">
-      <div class="ch"><span>🍲 Safe Meals & Snacks</span></div>
+      <div class="ch"><span>🍲 Quick Meals & Snacks</span></div>
       <div class="chips">
+        <div class="chip" onclick="addMeal('Ramen')">🍜 Ramen</div>
+        <div class="chip" onclick="addMeal('Takeout')">🥡 Takeout</div>
         <div class="chip" onclick="addMeal('Safe Protein & Rice')">🍚 Protein & Rice</div>
         <div class="chip" onclick="addMeal('Toast / Crackers')">🍞 Toast/Crackers</div>
         <div class="chip" onclick="addMeal('Soup / Broth')">🥣 Soup/Broth</div>
@@ -92,7 +108,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div id="mealList"></div>
     </div>
   </section>
-  <section id="t-body" class="tab">
+
+
+    <section id="t-body" class="tab">
     <div class="card">
       <div class="ch"><span>🩺 hEDS, Fibro & Gut Log</span></div>
       <div class="sub">🦴 hEDS Joint Pain: <strong id="vj">3</strong>/10</div>
@@ -104,7 +122,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div class="chips" id="symTags">
         <div class="chip r" data-v="Joint Slip">🦴 Joint Slip</div>
         <div class="chip r" data-v="Brain Fog">🌫️ Brain Fog</div>
-        <div class="chip r" data-v="High Output">💧 High Output</div>
+        <div class="chip r" data-v="High Output / Needs Water">💧 High Output</div>
         <div class="chip r" data-v="Cramping">🌀 Cramping</div>
         <div class="chip r" data-v="Nausea">🤢 Nausea</div>
         <div class="chip r" data-v="Dizzy/POTS">💫 Dizzy</div>
@@ -119,6 +137,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
     </div>
     <div class="card"><div class="ch"><span>Recent Body Logs</span></div><div id="symList"></div></div>
   </section>
+
   <section id="t-weed" class="tab">
     <div class="card" style="border-color:var(--wed)">
       <div class="ch"><span>🌿 One-Tap Strain & Content Log</span></div>
@@ -141,6 +160,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
     </div>
     <div class="card"><div class="ch"><span>📚 Strain Vault</span></div><input id="wSearch" placeholder="Search strains, effects, status..." oninput="renWeed()"><div id="wList"></div></div>
   </section>
+
   <section id="t-goals" class="tab">
     <div class="card">
       <div class="ch"><span>🧹 Chores (ADHD Memory)</span><button class="sm" onclick="resetChores()">Reset Daily</button></div>
@@ -153,6 +173,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div id="gList"></div>
     </div>
   </section>
+
   <section id="t-joy" class="tab">
     <div class="card">
       <div class="ch"><span>🌱 Hobbies & Fulfillment</span></div>
@@ -171,18 +192,142 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
   <button class="nb" onclick="go('joy','Fulfillment',this)"><span>✨</span>Joy</button>
 </nav>
 <div id="bakMod" class="modal"><div class="mbox"><div class="ch"><span>💾 Backup / Restore</span><button class="sm" onclick="bakMod.classList.remove('open')">✕</button></div><textarea id="bakTxt" rows="5"></textarea><div class="row"><button class="btn" onclick="copyBak()">Copy</button><button class="sm" onclick="restBak()">Restore</button></div></div></div>
-<script>
-const K='mlos_v2',td=()=>new Date().toISOString().split('T')[0];
-let S=JSON.parse(localStorage.getItem(K))||{d:{dt:td(),w:0,e:0,t:0},ev:[{id:1,dt:td(),c:'Job 1 (Local)',t:'Morning Shift',tm:'09:00',cm:'15'},{id:2,dt:td(),c:'Job 2 (Travel)',t:'Travel Shift',tm:'14:00',cm:'35'}],ml:[],sy:[],dc:[{id:1,t:'Ask GI about electrolytes & B12 absorption',dn:0},{id:2,t:'Discuss hEDS joint support/PT',dn:0}],wd:[],st:['Blue Dream','Gelato','Wedding Cake','OG Kush'],ch:[{id:1,t:'Brush teeth',f:'Daily',dn:0},{id:2,t:'Pick up 5 items near bed',f:'Low-Spoon',dn:0},{id:3,t:'Dishes / trash check',f:'Daily',dn:0}],gl:[{id:1,n:'Emergency Cushion',c:200,g:1000},{id:2,n:'Content Gear / Fun',c:50,g:200}],hb:[{id:1,t:'Film low-pressure strain review',fb:'Fun while seated',r:'✨ Loved it'}]};
-if(S.d.dt!==td())S.d={dt:td(),w:0,e:0,t:0};
+
+
+  <script>
+const K='mlos_v3',td=()=>new Date().toISOString().split('T')[0];
+let S=JSON.parse(localStorage.getItem(K))||{
+  d:{dt:td(),w:0,b:0,t:0},
+  ev:[{id:1,dt:td(),c:'Job 1 (Local)',t:'Morning Shift',tm:'09:00',cm:'15'},{id:2,dt:td(),c:'Job 2 (Travel)',t:'Travel Shift',tm:'14:00',cm:'35'}],
+  ml:[],sy:[],
+  dc:[{id:1,t:'Ask GI about water absorption & B12 levels',dn:0},{id:2,t:'Discuss hEDS joint support / PT',dn:0}],
+  wd:[],st:['Blue Dream','Gelato','Wedding Cake','OG Kush'],
+  ch:[{id:1,t:'Brush teeth',f:'Daily',dn:0},{id:2,t:'Pick up 5 items near bed',f:'Low-Spoon',dn:0},{id:3,t:'Dishes / trash check',f:'Daily',dn:0}],
+  gl:[{id:1,n:'Emergency Cushion',c:200,g:1000},{id:2,n:'Content Gear / Fun',c:50,g:200}],
+  hb:[{id:1,t:'Film low-pressure strain review',fb:'Fun while seated',r:'✨ Loved it'}],
+  sp:[]
+};
+if(S.d.dt!==td())S.d={dt:td(),w:0,b:0,t:0};
 const sv=()=>localStorage.setItem(K,JSON.stringify(S)),tog=id=>{const e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none'};
 function go(id,tit,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('t-'+id).classList.add('active');document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));b.classList.add('active');ht.innerText=tit}
 function single(id){const b=document.getElementById(id);b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{b.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')})}
 function multi(id){document.getElementById(id).querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('sel'))}
-single('evCat');single('wType');single('wMeth');single('wStat');multi('symTags');multi('wEff');
-function pickTask(m){let p=['Drink 3 sips of electrolytes right now.','Brush teeth for 30 seconds (partial credit counts!).','Eat 3 crackers or a safe snack.','Rest your joints for 10 mins.'];S.ch.filter(x=>!x.dn&&(m==='any'||x.f==='Low-Spoon')).forEach(x=>p.push('Chore: '+x.t));if(m==='any')S.hb.forEach(x=>p.push('Hobby: '+x.t));stuckTxt.innerText='👉 '+p[Math.floor(Math.random()*p.length)]}
+single('aiMood');single('evCat');single('wType');single('wMeth');single('wStat');multi('symTags');multi('wEff');
+
+const decks={
+  flare:[
+    'Drink 4 slow sips of water right where you are.',
+    'Unclench your jaw, drop your shoulders, and exhale slowly.',
+    'Adjust pillows under your knees or hips to unload your joints.',
+    'Eat 3 plain crackers or a gentle gut-safe bite.',
+    'Check if a joint feels loose and put on a brace or compression.',
+    'Close your eyes for 3 full minutes—no phone, just rest.',
+    'Jot 1 symptom or doctor question while lying down.',
+    'Grab a heating pad or cozy blanket for fibro aches.',
+    'Do 3 gentle ankle circles in bed without straining.',
+    'Refill your water bottle so it stays within arm’s reach.',
+    'Put on a comfort show or podcast—resting is real work.',
+    'Take a slow sip of water and check in with your stomach.',
+    'Loosen any tight clothes irritating sensitive fibro skin.',
+    'Set a 15-minute timer just to lie flat and decompress.',
+    'Breathe in 4 seconds, out 6 seconds to calm nerve pain.',
+    'Give yourself full permission to skip non-essential tasks.',
+    'Prop your legs up for 5 minutes to help circulation.',
+    'Drink half a cup of water slowly over the next 5 minutes.',
+    'Support your neck and lower back with an extra pillow.',
+    'Do a quick body scan and relax your hands and forehead.'
+  ],
+  chore:[
+    'Pick up literally 3 pieces of trash near your bed or desk.',
+    'Brush your teeth for just 30 seconds—partial credit wins!',
+    'Carry 1 cup or dish to the kitchen sink (no washing yet).',
+    'Clear a 6-inch square space on your nightstand.',
+    'Toss dirty clothes within reach into the hamper.',
+    'Wipe down just the bathroom sink or one tiny counter spot.',
+    'Put 3 out-of-place items back where they live.',
+    'Take out one small bag of trash or empty a tiny bin.',
+    'Refill your water cup and rinse out the old one.',
+    'Straighten your pillows and pull your blanket up.',
+    'Throw away old receipts, wrappers, or empty containers.',
+    'Put your keys, wallet, and phone charger in one spot.',
+    'Wash just 2 dishes or load 3 items into the dishwasher.',
+    'Sweep or pick up crumbs in one small corner.',
+    'Check tomorrow’s two-job schedule and commute buffer.',
+    'Set out comfy clothes for tomorrow morning.',
+    'Gather all stray water cups from your room to the kitchen.',
+    'Wipe your phone screen and wash your hands.',
+    'Fold or hang up just 2 pieces of clothing.',
+    'Clear off the top of your dresser or coffee table.'
+  ],
+  weed:[
+    'Snap a quick close-up photo of the bud or trichomes out.',
+    'Write a 5-word flavor or aroma hook in your Strain Vault.',
+    'Film a 5-second natural-light clip of rolling or packing.',
+    'Check your Strain Vault for an entry still marked "To Film".',
+    'Rate how your current strain hits your joint or fibro pain.',
+    'Jot down 3 caption ideas for your next cannabis post.',
+    'Clean your glass piece, grinder, or rolling tray for 1 min.',
+    'Record a quick voice-over review while effects are fresh.',
+    'Test filming from a new angle or window lighting spot.',
+    'Organize your stash box so top strains are up front.',
+    'Write down terpene or flavor notes before ADHD forgets.',
+    'Reply to 2 comments or DMs on your cannabis posts.',
+    'Film a quick "what I’m smoking today" story clip.',
+    'Log a strain you tried recently that isn’t in your vault.',
+    'Brainstorm 1 weed-and-chronic-illness content idea.',
+    'Take 1 slow hit, drink water, and log the vibe in 10 sec.',
+    'Shoot a 3-second aesthetic B-roll clip of smoke or glass.',
+    'Pick your favorite strain this week for a top-3 post.',
+    'Check which post performed best lately and note why.',
+    'Draft a hook comparing Indica vs Hybrid for flare days.'
+  ],
+  joy:[
+    'Put on 1 favorite song and just enjoy it.',
+    'Play a cozy video game for 15 zero-guilt minutes.',
+    'Doodle, color, or sketch on scrap paper for 3 minutes.',
+    'Do 60 seconds of gentle, supported hEDS mobility.',
+    'Step outside or open a window for 2 minutes of fresh air.',
+    'Write down 1 new hobby idea in your Fulfillment tab.',
+    'Watch a funny 3-minute video that makes you laugh.',
+    'Look at a hobby you tried recently and rate how it felt.',
+    'Spend 5 minutes browsing inspiration for a fun project.',
+    'Put aside $1 or $5 toward one of your Fun/Wants goals.',
+    'Text a friend a meme or quick hello with zero pressure.',
+    'Listen to a favorite album track with your eyes closed.',
+    'Try a tiny creative photo setup just for fun—no posting.',
+    'Stretch your neck and wrists gently while seated.',
+    'Pick 1 low-energy hobby to try for 10 minutes tonight.',
+    'Celebrate 1 thing you got through today, even if tiny.',
+    'Watch a cozy comfort video or creator you love.',
+    'Make a mini playlist of 3 songs that boost your mood.',
+    'Write down 1 place you want to visit or treat to try.',
+    'Spend 5 minutes learning 1 random fun fact or skill.'
+  ]
+};
+let lastTask='';
+function saveSpark(){const v=customSpark.value.trim();if(!v)return;S.sp=S.sp||[];S.sp.unshift(v);customSpark.value='';sv();stuckTxt.innerText='✅ Saved to deck: "'+v+'"'}
+function genSmartTask(){
+  let m=document.querySelector('#aiMood .sel')?.dataset.v||'auto';
+  const lastSym=S.sy[0];
+  if(m==='auto'&&lastSym&&(lastSym.j>=6||lastSym.f>=6||lastSym.s<=3))m='flare';
+  let pool=[...(S.sp||[])];
+  if(m==='auto')pool.push(...decks.flare,...decks.chore,...decks.weed,...decks.joy);
+  else pool.push(...(decks[m]||decks.flare));
+  if(m==='chore'||m==='auto')S.ch.filter(x=>!x.dn).forEach(x=>pool.push('Chore: '+x.t));
+  if(m==='joy'||m==='auto')S.hb.forEach(x=>pool.push('Fulfillment: '+x.t));
+  if(m==='weed'||m==='auto')S.wd.filter(x=>x.st.includes('Film')).forEach(x=>pool.push('Film review: '+x.s));
+  let pick=pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length>1&&pick===lastTask)pick=pool[(pool.indexOf(pick)+1)%pool.length];
+  lastTask=pick;stuckTxt.innerText='👉 '+lastTask;
+}
+function sliceTask(){
+  if(!lastTask){genSmartTask();return}
+  const steps=['Step 1 (15s): Shift your body or look toward where it happens.','Step 2 (20s): Grab just the 1 item you need and set it down.','Step 3 (30s): Do the easiest 10% of "'+lastTask+'"—then you may stop!'];
+  const c=stuckTxt.innerText;stuckTxt.innerText=c.includes('Step 1')?steps[1]:c.includes('Step 2')?steps[2]:steps[0];
+}
+
 function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
-function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-e').innerText=S.d.e;document.getElementById('c-t').innerText=S.d.t+'/2'}
+function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-b').innerText=S.d.b;document.getElementById('c-t').innerText=S.d.t+'/2'}
 function setToday(){calD.value=td();renEv()}
 function addEv(){const c=document.querySelector('#evCat .sel')?.dataset.v||'Life';S.ev.push({id:Date.now(),dt:calD.value||td(),c,t:evTit.value.trim()||c,tm:evTm.value,cm:evCom.value.trim()});evTit.value='';evCom.value='';evForm.style.display='none';sv();renEv()}
 function renEv(){const d=calD.value||td(),l=S.ev.filter(x=>x.dt===d).sort((a,b)=>(a.tm||'').localeCompare(b.tm||''));evList.innerHTML=l.map(x=>`<div class="log"><div style="display:flex;justify-content:space-between"><span><b>${x.tm}</b> • ${x.c}</span><button class="sm" onclick="del('ev',${x.id},renEv)">✕</button></div><div><b>${x.t}</b></div>${x.cm?`<div style="color:var(--amb);font-size:12px">🚗 Leave ${x.cm}m early</div>`:''}</div>`).join('')||'<div class="sub">Nothing scheduled.</div>'}
@@ -214,3 +359,4 @@ init();
 </script>
 </body>
 </html>
+
