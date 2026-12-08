@@ -75,7 +75,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div class="ch"><span>💧 Water Hydration & Basics</span><span class="sub">No-Colon Care</span></div>
       <div class="cnts">
         <div class="cbox"><div class="sub">💧 Water Cups</div><div class="cval" id="c-w">0</div><button class="sm" onclick="adj('w',-1)">-</button> <button class="sm" onclick="adj('w',1)">+</button></div>
-        <div class="cbox"><div class="sub">🍼 Bottle Refills</div><div class="cval" id="c-b">0</div><button class="sm" onclick="adj('b',-1)">-</button> <button class="sm" onclick="adj('b',1)">+</button></div>
+        <div class="cbox"><div class="sub">🚽 Restroom</div><div class="cval" id="c-r">0</div><button class="sm" onclick="adj('r',-1)">-</button> <button class="sm" onclick="adj('r',1)">+</button></div>
         <div class="cbox"><div class="sub">🪥 Teeth</div><div class="cval" id="c-t">0/2</div><button class="sm" onclick="adj('t',-1)">-</button> <button class="sm" onclick="adj('t',1)">+</button></div>
       </div>
     </div>
@@ -358,7 +358,10 @@ function sliceTask(){
 }
 
 function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
-function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-b').innerText=S.d.b;document.getElementById('c-t').innerText=S.d.t+'/2'}
+function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
+function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-r').innerText=S.d.r||0;document.getElementById('c-t').innerText=S.d.t+'/2'}
+function setToday(){calD.value=td();renEv()}
+function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
 function setToday(){calD.value=td();renEv()}
 function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
 function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v,g:'⏳ Gut Check'});mealIn.value='';addWin('Meal logged! +1 ✨');sv();renMl()}
