@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyLifeOS">
+<title>MyLifeOS — Chronic & ADHD Tracker</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #181b22;
+    --card-alt: #20242e;
+    --border: #2a303d;
+    --text: #f3f5f8;
+    --muted: #9aa3b2;
+    --accent: #7c5cff;
+    --accent-soft: rgba(124, 92, 255, 0.18);
+    --green: #2dd4bf;
+    --green-soft: rgba(45, 212, 191, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.16);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56, 189, 248, 0.16);
+    --weed: #4ade80;
+    --weed-soft: rgba(74, 222, 128, 0.16);
+    --safe-top: env(safe-area-inset-top, 20px);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-top: calc(var(--safe-top) + 8px);
+    padding-bottom: calc(var(--safe-bottom) + 84px);
+    overflow-x: hidden;
+  }
+  header {
+    padding: 8px 18px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: rgba(15, 17, 21, 0.92);
+    backdrop-filter: blur(12px);
+    z-index: 20;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.3px; }
+  header .sub { font-size: 12px; color: var(--muted); }
+  .pill-btn {
+    background: var(--accent-soft);
+    color: #c4b5fd;
+    border: 1px solid rgba(124,92,255,0.4);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-btn:active { transform: scale(0.96); }
+
+  main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+  .tab-view { display: none; animation: fadeIn 0.18s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: var(--card-alt);
+    color: var(--muted);
+  }
+
+  /* Quick Action / Executive Dysfunction Box */
+  .stuck-box {
+    background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(45,212,191,0.14));
+    border: 1px solid rgba(124,92,255,0.45);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .stuck-result {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 8px 0 10px;
+    color: #fff;
+    min-height: 24px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    width: 100%;
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* One-tap chips & grids */
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .chip {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .chip.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #ddd6fe;
+  }
+  .chip.weed.selected {
+    background: var(--weed-soft);
+    border-color: var(--weed);
+    color: #bbf7d0;
+  }
+  .chip.green.selected {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #99f6e4;
+  }
+  .chip.rose.selected {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+    color: #fecdd3;
+  }
+
+  /* Inputs */
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+    width: 100%;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 8px;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+
+  /* Checklist items */
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: var(--card-alt);
+    border-radius: 12px;
+    margin-bottom: 7px;
+    border: 1px solid transparent;
+  }
+  .check-item.done { opacity: 0.55; text-decoration: line-through; }
+  .check-left { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
+  .checkbox {
+    width: 22px; height: 22px; border-radius: 7px;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 13px; font-weight: bold;
+  }
+  .check-item.done .checkbox { background: var(--accent); color: #fff; }
+  .del-btn { background: none; border: none; color: var(--muted); font-size: 16px; padding: 4px 8px; cursor: pointer; }
+
+  /* Counters (Water, Electrolytes, Teeth) */
+  .counter-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .counter-box {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .counter-val { font-size: 20px; font-weight: 800; margin: 4px 0; }
+  .counter-lbl { font-size: 11px; color: var(--muted); }
+  .counter-btns { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+  .c-btn {
+    width: 30px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+
+  /* Sliders */
+  .slider-group { margin-bottom: 10px; }
+  .slider-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  /* Progress bar */
+  .prog-wrap { background: var(--card-alt); height: 10px; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .prog-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s; }
+
+  /* Log entries */
+  .log-entry {
+    background: var(--card-alt);
+    border-radius: 12px;
+    padding: 11px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent);
+    font-size: 13px;
+  }
+  .log-entry.weed-entry { border-left-color: var(--weed); }
+  .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .tag-pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.07);
+    margin: 3px 4px 0 0;
+  }
+
+  /* Bottom Navigation */
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(24, 27, 34, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(var(--safe-bottom) + 4px);
+    z-index: 30;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
+  }
+  .nav-btn .ico { font-size: 19px; }
+  .nav-btn.active { color: #c4b5fd; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 50; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+  }
+  .toast {
+    position: fixed; top: calc(var(--safe-top) + 56px); left: 50%; transform: translateX(-50%);
+    background: #2dd4bf; color: #062825; font-weight: 700; font-size: 13px;
+    padding: 8px 16px; border-radius: 999px; z-index: 60; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  .section-lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">Saved!</div>
+
+<header>
+  <div>
+    <h1 id="headerTitle">Today</h1>
+    <div class="sub" id="dateSub"></div>
+  </div>
+  <div style="display:flex; gap:6px;">
+    <button class="pill-btn" onclick="openBackupModal()">Backup / Data</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: TODAY & SCHEDULE ==================== -->
+  <section id="tab-today" class="tab-view active">
+    <!-- Executive Dysfunction Unblocker -->
+    <div class="stuck-box">
