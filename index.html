@@ -2,316 +2,142 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MyLifeOS">
-<title>MyLifeOS — Chronic & ADHD Tracker</title>
+<title>MyLifeOS</title>
 <style>
-  :root {
-    --bg: #0f1115;
-    --card: #181b22;
-    --card-alt: #20242e;
-    --border: #2a303d;
-    --text: #f3f5f8;
-    --muted: #9aa3b2;
-    --accent: #7c5cff;
-    --accent-soft: rgba(124, 92, 255, 0.18);
-    --green: #2dd4bf;
-    --green-soft: rgba(45, 212, 191, 0.16);
-    --amber: #fbbf24;
-    --amber-soft: rgba(251, 191, 36, 0.16);
-    --rose: #fb7185;
-    --rose-soft: rgba(251, 113, 133, 0.16);
-    --blue: #38bdf8;
-    --blue-soft: rgba(56, 189, 248, 0.16);
-    --weed: #4ade80;
-    --weed-soft: rgba(74, 222, 128, 0.16);
-    --safe-top: env(safe-area-inset-top, 20px);
-    --safe-bottom: env(safe-area-inset-bottom, 20px);
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding-top: calc(var(--safe-top) + 8px);
-    padding-bottom: calc(var(--safe-bottom) + 84px);
-    overflow-x: hidden;
-  }
-  header {
-    padding: 8px 18px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    background: rgba(15, 17, 21, 0.92);
-    backdrop-filter: blur(12px);
-    z-index: 20;
-    border-bottom: 1px solid var(--border);
-  }
-  header h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.3px; }
-  header .sub { font-size: 12px; color: var(--muted); }
-  .pill-btn {
-    background: var(--accent-soft);
-    color: #c4b5fd;
-    border: 1px solid rgba(124,92,255,0.4);
-    padding: 7px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .pill-btn:active { transform: scale(0.96); }
-
-  main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
-  .tab-view { display: none; animation: fadeIn 0.18s ease; }
-  .tab-view.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 14px;
-  }
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .badge {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-    background: var(--card-alt);
-    color: var(--muted);
-  }
-
-  /* Quick Action / Executive Dysfunction Box */
-  .stuck-box {
-    background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(45,212,191,0.14));
-    border: 1px solid rgba(124,92,255,0.45);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 14px;
-    text-align: center;
-  }
-  .stuck-result {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 8px 0 10px;
-    color: #fff;
-    min-height: 24px;
-  }
-  .btn-primary {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 11px 16px;
-    font-size: 14px;
-    font-weight: 700;
-    width: 100%;
-    cursor: pointer;
-  }
-  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
-  .btn-sm {
-    padding: 7px 12px;
-    font-size: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--card-alt);
-    color: var(--text);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* One-tap chips & grids */
-  .chip-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-  .chip {
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 8px 11px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    user-select: none;
-    transition: all 0.12s;
-  }
-  .chip.selected {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: #ddd6fe;
-  }
-  .chip.weed.selected {
-    background: var(--weed-soft);
-    border-color: var(--weed);
-    color: #bbf7d0;
-  }
-  .chip.green.selected {
-    background: var(--green-soft);
-    border-color: var(--green);
-    color: #99f6e4;
-  }
-  .chip.rose.selected {
-    background: var(--rose-soft);
-    border-color: var(--rose);
-    color: #fecdd3;
-  }
-
-  /* Inputs */
-  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
-    width: 100%;
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 11px;
-    padding: 10px 12px;
-    font-size: 14px;
-    font-family: inherit;
-    margin-bottom: 8px;
-  }
-  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > * { flex: 1; }
-
-  /* Checklist items */
-  .check-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-    background: var(--card-alt);
-    border-radius: 12px;
-    margin-bottom: 7px;
-    border: 1px solid transparent;
-  }
-  .check-item.done { opacity: 0.55; text-decoration: line-through; }
-  .check-left { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
-  .checkbox {
-    width: 22px; height: 22px; border-radius: 7px;
-    border: 2px solid var(--accent);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; font-size: 13px; font-weight: bold;
-  }
-  .check-item.done .checkbox { background: var(--accent); color: #fff; }
-  .del-btn { background: none; border: none; color: var(--muted); font-size: 16px; padding: 4px 8px; cursor: pointer; }
-
-  /* Counters (Water, Electrolytes, Teeth) */
-  .counter-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .counter-box {
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 10px 8px;
-    text-align: center;
-  }
-  .counter-val { font-size: 20px; font-weight: 800; margin: 4px 0; }
-  .counter-lbl { font-size: 11px; color: var(--muted); }
-  .counter-btns { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-  .c-btn {
-    width: 30px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer;
-  }
-
-  /* Sliders */
-  .slider-group { margin-bottom: 10px; }
-  .slider-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); }
-
-  /* Progress bar */
-  .prog-wrap { background: var(--card-alt); height: 10px; border-radius: 999px; overflow: hidden; margin: 6px 0; }
-  .prog-fill { height: 100%; background: var(--green); border-radius: 999px; transition: width 0.25s; }
-
-  /* Log entries */
-  .log-entry {
-    background: var(--card-alt);
-    border-radius: 12px;
-    padding: 11px;
-    margin-bottom: 8px;
-    border-left: 3px solid var(--accent);
-    font-size: 13px;
-  }
-  .log-entry.weed-entry { border-left-color: var(--weed); }
-  .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
-  .tag-pill {
-    display: inline-block;
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: rgba(255,255,255,0.07);
-    margin: 3px 4px 0 0;
-  }
-
-  /* Bottom Navigation */
-  nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: rgba(24, 27, 34, 0.96);
-    backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px calc(var(--safe-bottom) + 4px);
-    z-index: 30;
-  }
-  .nav-btn {
-    background: none; border: none; color: var(--muted);
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 10px; font-weight: 600; cursor: pointer; padding: 4px 0;
-  }
-  .nav-btn .ico { font-size: 19px; }
-  .nav-btn.active { color: #c4b5fd; }
-
-  /* Modal */
-  .modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-    z-index: 50; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-    padding: 18px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
-  }
-  .toast {
-    position: fixed; top: calc(var(--safe-top) + 56px); left: 50%; transform: translateX(-50%);
-    background: #2dd4bf; color: #062825; font-weight: 700; font-size: 13px;
-    padding: 8px 16px; border-radius: 999px; z-index: 60; opacity: 0; pointer-events: none;
-    transition: opacity 0.2s;
-  }
-  .toast.show { opacity: 1; }
-  .section-lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 6px; }
+:root{--bg:#0f1115;--card:#181b22;--alt:#20242e;--bdr:#2a303d;--txt:#f3f5f8;--mut:#9aa3b2;--acc:#7c5cff;--grn:#2dd4bf;--amb:#fbbf24;--ros:#fb7185;--wed:#4ade80;--st:env(safe-area-inset-top,20px);--sb:env(safe-area-inset-bottom,20px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding:calc(var(--st)+8px) 0 calc(var(--sb)+84px)}
+header{padding:8px 16px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:rgba(15,17,21,.95);z-index:20;border-bottom:1px solid var(--bdr)}
+h1{font-size:20px;margin:0} .sub{font-size:12px;color:var(--mut)}
+main{padding:14px;max-width:600px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:14px;margin-bottom:14px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:15px}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:11px;padding:10px 14px;font-size:14px;font-weight:700;width:100%;cursor:pointer}
+.sm{background:var(--alt);color:var(--txt);border:1px solid var(--bdr);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--alt);border:1px solid var(--bdr);color:var(--txt);padding:7px 10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.chip.sel{background:rgba(124,92,255,.25);border-color:var(--acc);color:#ddd6fe}
+.chip.w.sel{background:rgba(74,222,128,.2);border-color:var(--wed);color:#bbf7d0}
+.chip.r.sel{background:rgba(251,113,133,.2);border-color:var(--ros);color:#fecdd3}
+input,select,textarea{width:100%;background:var(--alt);border:1px solid var(--bdr);color:var(--txt);border-radius:10px;padding:9px 11px;font-size:14px;margin-bottom:8px;font-family:inherit}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{display:flex;align-items:center;justify-content:space-between;padding:9px;background:var(--alt);border-radius:11px;margin-bottom:6px;font-size:13px}
+.item.done{opacity:.5;text-decoration:line-through}
+.cnts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.cbox{background:var(--alt);border-radius:12px;padding:8px}.cval{font-size:19px;font-weight:800;margin:4px 0}
+.log{background:var(--alt);border-radius:11px;padding:10px;margin-bottom:8px;border-left:3px solid var(--acc);font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);margin:3px 4px 0 0}
+.prog{background:var(--alt);height:9px;border-radius:99px;overflow:hidden;margin:6px 0}.pfill{height:100%;background:var(--grn)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-top:1px solid var(--bdr);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(var(--sb)+4px);z-index:30}
+.nb{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;cursor:pointer}
+.nb span{font-size:18px}.nb.active{color:#c4b5fd}
+.lbl{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;margin:8px 0 5px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;padding:20px;align-items:center;justify-content:center}
+.modal.open{display:flex}.mbox{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:16px;width:100%;max-width:420px}
 </style>
 </head>
 <body>
-
-<div id="toast" class="toast">Saved!</div>
-
 <header>
-  <div>
-    <h1 id="headerTitle">Today</h1>
-    <div class="sub" id="dateSub"></div>
-  </div>
-  <div style="display:flex; gap:6px;">
-    <button class="pill-btn" onclick="openBackupModal()">Backup / Data</button>
-  </div>
+  <div><h1 id="ht">Today</h1><div class="sub" id="ds"></div></div>
+  <button class="sm" onclick="openBak()">💾 Backup</button>
 </header>
-
 <main>
-  <!-- ==================== TAB 1: TODAY & SCHEDULE ==================== -->
-  <section id="tab-today" class="tab-view active">
-    <!-- Executive Dysfunction Unblocker -->
-    <div class="stuck-box">
+  <section id="t-today" class="tab active">
+    <div class="card" style="background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(45,212,191,.14));border-color:var(--acc);text-align:center">
+      <div style="font-size:11px;font-weight:700;color:#c4b5fd">⚡ EXECUTIVE DYSFUNCTION UNBLOCKER</div>
+      <div id="stuckTxt" style="font-size:15px;font-weight:700;margin:8px 0">Brain stuck? Tap for 1 tiny zero-pressure step.</div>
+      <div class="row">
+        <button class="btn" onclick="pickTask('low')">🪫 Low-Spoon Step</button>
+        <button class="btn" style="background:#0d9488" onclick="pickTask('any')">🎲 Any Micro-Task</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span>💧 Hydration & Basics</span><span class="sub">No-Colon Care</span></div>
+      <div class="cnts">
+        <div class="cbox"><div class="sub">💧 Water</div><div class="cval" id="c-w">0</div><button class="sm" onclick="adj('w',-1)">-</button> <button class="sm" onclick="adj('w',1)">+</button></div>
+        <div class="cbox"><div class="sub">🧂 Electrolytes</div><div class="cval" id="c-e">0</div><button class="sm" onclick="adj('e',-1)">-</button> <button class="sm" onclick="adj('e',1)">+</button></div>
+        <div class="cbox"><div class="sub">🪥 Teeth</div><div class="cval" id="c-t">0/2</div><button class="sm" onclick="adj('t',-1)">-</button> <button class="sm" onclick="adj('t',1)">+</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span>📅 Schedule, 2 Jobs & Commute</span><button class="sm" onclick="tog('evForm')">+ Add</button></div>
+      <div class="row"><input type="date" id="calD" onchange="renEv()"><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="setToday()">Today</button></div>
+      <div id="evForm" style="display:none">
+        <div class="chips" id="evCat">
+          <div class="chip sel" data-v="Job 1 (Local)">💼 Job 1</div>
+          <div class="chip" data-v="Job 2 (Travel)">🚗 Job 2 (Travel)</div>
+          <div class="chip" data-v="Commute">⏱️ Commute</div>
+          <div class="chip" data-v="Doctor">🩺 Doctor</div>
+          <div class="chip" data-v="Life">✨ Life</div>
+        </div>
+        <input id="evTit" placeholder="Shift, client, or appointment...">
+        <div class="row"><input type="time" id="evTm" value="09:00"><input type="number" id="evCom" placeholder="Commute mins"></div>
+        <button class="btn" onclick="addEv()">Save Event</button>
+      </div>
+      <div id="evList"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><span>🍲 Safe Meals & Snacks</span></div>
+      <div class="chips">
+        <div class="chip" onclick="addMeal('Safe Protein & Rice')">🍚 Protein & Rice</div>
+        <div class="chip" onclick="addMeal('Toast / Crackers')">🍞 Toast/Crackers</div>
+        <div class="chip" onclick="addMeal('Soup / Broth')">🥣 Soup/Broth</div>
+        <div class="chip" onclick="addMeal('Smoothie / Shake')">🥤 Shake</div>
+      </div>
+      <div class="row"><input id="mealIn" placeholder="Or type exact food..."><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="addMeal()">Log</button></div>
+      <div id="mealList"></div>
+    </div>
+  </section>
+
+  <section id="t-body" class="tab">
+    <div class="card">
+      <div class="ch"><span>🩺 hEDS, Fibro & Gut Log</span></div>
+      <div class="sub">🦴 hEDS Joint Pain: <strong id="vj">3</strong>/10</div>
+      <input type="range" id="rj" min="0" max="10" value="3" oninput="vj.innerText=this.value">
+      <div class="sub">🔥 Fibro Nerve Pain: <strong id="vf">3</strong>/10</div>
+      <input type="range" id="rf" min="0" max="10" value="3" oninput="vf.innerText=this.value">
+      <div class="sub">🔋 Energy / Spoons: <strong id="vs">5</strong>/10</div>
+      <input type="range" id="rs" min="0" max="10" value="5" oninput="vs.innerText=this.value">
+      <div class="chips" id="symTags">
+        <div class="chip r" data-v="Joint Slip">🦴 Joint Slip</div>
+        <div class="chip r" data-v="Brain Fog">🌫️ Brain Fog</div>
+        <div class="chip r" data-v="High Output">💧 High Output</div>
+        <div class="chip r" data-v="Cramping">🌀 Cramping</div>
+        <div class="chip r" data-v="Nausea">🤢 Nausea</div>
+        <div class="chip r" data-v="Dizzy/POTS">💫 Dizzy</div>
+      </div>
+      <input id="symNote" placeholder="Note (joint location, food trigger)...">
+      <button class="btn" onclick="addSym()">Save Body Check</button>
+    </div>
+    <div class="card">
+      <div class="ch"><span>📋 Doctor Questions List</span></div>
+      <div class="row"><input id="docIn" placeholder="Ask doctor about..."><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="addDoc()">Add</button></div>
+      <div id="docList"></div>
+    </div>
+    <div class="card"><div class="ch"><span>Recent Body Logs</span></div><div id="symList"></div></div>
+  </section>
+
+  <section id="t-weed" class="tab">
+    <div class="card" style="border-color:var(--wed)">
+      <div class="ch"><span>🌿 One-Tap Strain & Content Log</span></div>
+      <div class="lbl">1. Strain (Tap Saved or Type New)</div>
+      <div class="chips" id="strainChips"></div>
+      <input id="wStrain" placeholder="Or type strain name...">
+      <div class="lbl">2. Type & Method (Tap or Type Custom)</div>
+      <div class="chips" id="wType">
+        <div class="chip w sel" data-v="Hybrid">⚖️ Hybrid</div>
+        <div class="chip w" data-v="Indica">🌙 Indica</div>
+        <div class="chip w" data-v="Sativa">☀️ Sativa</div>
+        <div class="chip w" data-v="CBD/1:1">💚 CBD</div>
+      </div>
+      <div class="chips" id="wMeth">
+        <div class="chip w sel" data-v="Flower">🚬 Flower</div>
+        <div class="chip w" data-v="Rosin/Dab">🍯 Rosin/Dab</div>
+        <div class="chip w" data-v="Vape">💨 Vape</div>
