@@ -39,6 +39,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px
 .lbl{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;margin:8px 0 5px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;padding:20px;align-items:center;justify-content:center}
 .modal.open{display:flex}.mbox{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:16px;width:100%;max-width:420px}
+.tl{border-left:2px solid var(--bdr);margin-left:46px;padding-left:12px;position:relative}
+.tl-blk{background:var(--alt);border:1px solid var(--bdr);border-left:4px solid var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:8px;position:relative}
+.tl-blk.presi{border-left-color:var(--amb)}
+.tl-comm{background:repeating-linear-gradient(45deg,rgba(230,184,106,.12),rgba(230,184,106,.12) 6px,transparent 6px,transparent 12px);border:1px dashed var(--amb);border-radius:8px;padding:5px 9px;margin-bottom:3px;font-size:11px;color:var(--amb);font-weight:600}
+.tl-tm{position:absolute;left:-58px;top:8px;font-size:11px;color:var(--mut);font-weight:700;width:44px;text-align:right}
 </style>
 </head>
 <body>
@@ -87,17 +92,20 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px
         <div class="chip sel" onclick="quickShift('Presidential Rep','Brand Demo / Travel','13:00','35')">👑 + Presidential Rep</div>
       </div>
       <div class="row"><input type="date" id="calD" onchange="renEv()"><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="setToday()">Today</button></div>
-      <div id="evForm" style="display:none">
+           <div id="evForm" style="display:none">
         <div class="chips" id="evCat">
           <div class="chip sel" data-v="🍪 Cookies Fresno">🍪 Cookies Fresno</div>
           <div class="chip" data-v="👑 Presidential Rep">👑 Presidential Rep</div>
-          <div class="chip" data-v="🚗 Travel / Commute">🚗 Travel</div>
           <div class="chip" data-v="🩺 Doctor">🩺 Doctor</div>
           <div class="chip" data-v="🌿 Personal">🌿 Personal</div>
         </div>
         <input id="evTit" placeholder="Dispensary location, demo details, or note...">
-        <div class="row"><input type="time" id="evTm" value="10:00"><input type="number" id="evCom" placeholder="Commute mins (e.g. 35)"></div>
-        <button class="btn" onclick="addEv()">Save to Schedule</button>
+        <div class="row">
+          <div><div class="sub">Start</div><input type="time" id="evTm" value="10:00"></div>
+          <div><div class="sub">End</div><input type="time" id="evEnd" value="16:00"></div>
+          <div><div class="sub">Commute (m)</div><input type="number" id="evCom" placeholder="0"></div>
+        </div>
+        <button class="btn" onclick="addEv()">Block Out Time</button>
       </div>
       <div id="evList"></div>
     </div>
@@ -358,12 +366,30 @@ function sliceTask(){
 }
 
 function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
-function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
 function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-r').innerText=S.d.r||0;document.getElementById('c-t').innerText=S.d.t+'/2'}
 function setToday(){calD.value=td();renEv()}
-function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
-function setToday(){calD.value=td();renEv()}
-function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
+function toMin(t){if(!t)return 0;const[h,m]=t.split(':').map(Number);return h*60+m}
+function fmMin(m){m=(m+1440)%1440;const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0'),ap=h>=12?'PM':'AM',h12=h%12||12;return h12+':'+mm+' '+ap}
+function quickShift(c,t,tm,cm){
+  const end=c.includes('Cookies')?'16:00':'17:00';
+  const m=prompt('Commute mins for '+c+'? (0 for none)',cm);
+  S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,end,cm:(m===null?cm:m.trim())});sv();renEv();
+}
+function addEv(){
+  const c=document.querySelector('#evCat .sel')?.dataset.v||'🌿 Personal';
+  S.ev.push({id:Date.now(),dt:calD.value||td(),c,t:evTit.value.trim()||c,tm:evTm.value,end:evEnd.value,cm:evCom.value.trim()});
+  evTit.value='';evCom.value='';evForm.style.display='none';sv();renEv();
+}
+function renEv(){
+  const d=calD.value||td(),l=S.ev.filter(x=>x.dt===d).sort((a,b)=>(a.tm||'').localeCompare(b.tm||''));
+  evList.innerHTML=l.length?'<div class="tl">'+l.map(x=>{
+    const sM=toMin(x.tm),eM=x.end?toMin(x.end):sM+60,dur=Math.max(30,eM-sM),h=Math.min(130,Math.max(54,Math.round(dur*0.32)));
+    const cM=parseInt(x.cm)||0,lv=cM>0?fmMin(sM-cM):'',isP=x.c.includes('Presidential');
+    return(cM>0?`<div class="tl-comm">🚗 Commute (${cM}m) • Leave by <b>${lv}</b></div>`:'')+
+    `<div class="tl-blk ${isP?'presi':''}" style="min-height:${h}px"><span class="tl-tm">${fmMin(sM).replace(' ','<br>')}</span><div style="display:flex;justify-content:space-between;align-items:center"><b>${x.c}</b><button class="sm" onclick="del('ev',${x.id},renEv)">✕</button></div><div class="sub">${x.t}</div><div style="font-size:11px;color:var(--acc);margin-top:4px;font-weight:700">🕒 ${fmMin(sM)} – ${fmMin(eM)} (${(dur/60).toFixed(1).replace('.0','')}h)</div></div>`;
+  }).join('')+'</div>':'<div class="sub" style="text-align:center;padding:8px">No shifts blocked for '+d+'.</div>';
+}
+
 function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v,g:'⏳ Gut Check'});mealIn.value='';addWin('Meal logged! +1 ✨');sv();renMl()}
 function cycGut(id){const o=['⏳ Gut Check','✅ Felt Great','🌀 Mild Bloat','⚠️ Trigger'],x=S.ml.find(i=>i.id===id);if(x){x.g=o[(o.indexOf(x.g||'⏳ Gut Check')+1)%o.length];sv();renMl()}}
 function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> <span class="sub">(${x.tm})</span></span><div style="display:flex;gap:4px"><button class="sm" onclick="cycGut(${x.id})">${x.g||'⏳ Gut Check'}</button><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div></div>`).join('')}
