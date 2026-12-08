@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231b211b'/><text x='50' y='66' font-size='54' text-anchor='middle'>🌿</text></svg>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -43,7 +44,10 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
 <body>
 <header>
   <div><h1 id="ht">Today</h1><div class="sub" id="ds"></div></div>
-  <button class="sm" onclick="openBak()">💾 Backup</button>
+    <div style="display:flex;gap:6px;align-items:center">
+    <span id="winPill" style="background:rgba(101,163,110,.22);border:1px solid var(--acc);color:#bbf7d0;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700">✨ 0 Wins</span>
+    <button id="bakBtn" class="sm" onclick="openBak()">💾</button>
+  </div>
 </header>
 <main>
   <section id="t-today" class="tab active">
@@ -99,6 +103,17 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
     </div>
 
     <div class="card">
+      <div class="ch"><span>🎒 Leave-the-House Check</span><button class="sm" onclick="resetBag()">Reset</button></div>
+      <div class="chips" id="bagChips">
+        <div class="chip" onclick="togBag(this)">💧 Full Water Bottle</div>
+        <div class="chip" onclick="togBag(this)">🦴 Braces / KT Tape</div>
+        <div class="chip" onclick="togBag(this)">🍪 Safe Snack</div>
+        <div class="chip" onclick="togBag(this)">🌿 Smoke Kit / AIO</div>
+        <div class="chip" onclick="togBag(this)">🔌 Phone Charger</div>
+        <div class="chip" onclick="togBag(this)">💊 Meds / Comfort</div>
+      </div>
+    </div>
+
       <div class="ch"><span>🍲 Quick Meals & Snacks</span></div>
       <div class="chips">
         <div class="chip" onclick="addMeal('Ramen')">🍜 Ramen</div>
@@ -334,8 +349,9 @@ function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
 function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-b').innerText=S.d.b;document.getElementById('c-t').innerText=S.d.t+'/2'}
 function setToday(){calD.value=td();renEv()}
 function quickShift(c,t,tm,cm){const m=prompt('Commute minutes for '+c+'? (Leave blank for '+cm+'m)',cm);S.ev.push({id:Date.now(),dt:calD.value||td(),c,t,tm,cm:(m===null?cm:m.trim())});sv();renEv()}
-function addEv(){const c=document.querySelector('#evCat .sel')?.dataset.v||'Life';S.ev.push({id:Date.now(),dt:calD.value||td(),c,t:evTit.value.trim()||c,tm:evTm.value,cm:evCom.value.trim()});evTit.value='';evCom.value='';evForm.style.display='none';sv();renEv()}
-function renEv(){const d=calD.value||td(),l=S.ev.filter(x=>x.dt===d).sort((a,b)=>(a.tm||'').localeCompare(b.tm||''));evList.innerHTML=l.map(x=>`<div class="log"><div style="display:flex;justify-content:space-between"><span><b>${x.tm}</b> • ${x.c}</span><button class="sm" onclick="del('ev',${x.id},renEv)">✕</button></div><div><b>${x.t}</b></div>${x.cm?`<div style="color:var(--amb);font-size:12px">🚗 Leave ${x.cm}m early</div>`:''}</div>`).join('')||'<div class="sub">Nothing scheduled.</div>'}
+function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v,g:'⏳ Gut Check'});mealIn.value='';addWin('Meal logged! +1 ✨');sv();renMl()}
+function cycGut(id){const o=['⏳ Gut Check','✅ Felt Great','🌀 Mild Bloat','⚠️ Trigger'],x=S.ml.find(i=>i.id===id);if(x){x.g=o[(o.indexOf(x.g||'⏳ Gut Check')+1)%o.length];sv();renMl()}}
+function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> <span class="sub">(${x.tm})</span></span><div style="display:flex;gap:4px"><button class="sm" onclick="cycGut(${x.id})">${x.g||'⏳ Gut Check'}</button><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div></div>`).join('')}
 function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v});mealIn.value='';sv();renMl()}
 function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> (${x.tm})</span><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div>`).join('')}
 function addSym(){const tags=[...document.querySelectorAll('#symTags .sel')].map(x=>x.dataset.v);S.sy.unshift({id:Date.now(),st:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),j:rj.value,f:rf.value,s:rs.value,tags,n:symNote.value.trim()});document.querySelectorAll('#symTags .sel').forEach(x=>x.classList.remove('sel'));symNote.value='';sv();renSy()}
@@ -357,9 +373,29 @@ function renHb(){hbList.innerHTML=S.hb.map(x=>`<div class="log" style="border-le
 function togI(k,id,fn){const x=S[k].find(i=>i.id===id);if(x){x.dn=!x.dn;sv();fn()}}
 function del(k,id,fn){S[k]=S[k].filter(i=>i.id!==id);sv();fn()}
 function openBak(){bakTxt.value=JSON.stringify(S);bakMod.classList.add('open')}
-function copyBak(){bakTxt.select();navigator.clipboard.writeText(bakTxt.value)}
+function copyBak(){bakTxt.select();navigator.clipboard.writeText(bakTxt.value);S.lastBak=Date.now();sv();chkBak()}
+function chkBak(){const due=!S.lastBak||(Date.now()-S.lastBak)>604800000||new Date().getDay()===0&&(!S.lastBak||(Date.now()-S.lastBak)>86400000);bakBtn.innerText=due?'💾 Backup!':'💾';bakBtn.style.borderColor=due?'var(--amb)':'var(--bdr)';bakBtn.style.color=due?'var(--amb)':'var(--txt)'}
 function restBak(){try{S=JSON.parse(bakTxt.value);sv();init();bakMod.classList.remove('open')}catch(e){alert('Invalid text')}}
-function init(){ds.innerText=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});calD.value=td();renCnt();renEv();renMl();renSy();renDc();renStrains();renWeed();renCh();renGl();renHb()}
+function wkKey(){const d=new Date();d.setDate(d.getDate()-d.getDay());return d.toISOString().split('T')[0]}
+function renWins(){
+  if(S.wk!==wkKey()){S.wk=wkKey();S.wWin=0;}
+  winPill.innerText='✨ '+(S.d.win||0)+' Today • '+(S.wWin||0)+' Wk';
+}
+function togBag(el){el.classList.toggle('sel');if(el.classList.contains('sel'))addWin('Packed! +1 ✨')}
+function resetBag(){document.querySelectorAll('#bagChips .chip').forEach(c=>c.classList.remove('sel'))}
+function addWin(msg){
+  if(S.wk!==wkKey()){S.wk=wkKey();S.wWin=0;}
+  S.d.win=(S.d.win||0)+1;
+  S.wWin=(S.wWin||0)+1;
+  sv();renWins();
+  if(msg)stuckTxt.innerText='🎉 '+msg+' ('+S.d.win+' today / '+S.wWin+' this week!)';
+}
+const _adj=adj;adj=function(k,v){_adj(k,v);if(v>0)addWin(k==='w'?'Hydrated! +1 ✨':k==='b'?'Bottle refill! +1 ✨':'Teeth brushed! +1 ✨')};
+const _togI=togI;togI=function(k,id,fn){const x=S[k].find(i=>i.id===id);const was=x?.dn;_togI(k,id,fn);if(!was)addWin('Task crushed! +1 ✨')};
+function init(){
+  ds.innerText=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  calD.value=td();renWins();chkBak();renCnt();renEv();renMl();renSy();renDc();renStrains();renWeed();renCh();renGl();renHb();
+}
 init();
 </script>
 </body>
