@@ -418,11 +418,19 @@ function renEv(){
   }).join('')+'</div>':'<div class="sub" style="text-align:center;padding:8px">No shifts blocked for '+d+'.</div>';
 }
 
-function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v,g:'⏳ Gut Check'});mealIn.value='';addWin('Meal logged! +1 ✨');sv();renMl()}
+function addMeal(n){
+  const v=(n||mealIn.value||'').trim();
+  if(!v)return;
+  const isHome=!/takeout/i.test(v);
+  S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v,g:'⏳ Gut Check'});
+  mealIn.value='';
+  if(isHome){ addWin('Home meal! +1 ⭐'); addStars(1); }
+  else { stuckTxt.innerText='🥡 Takeout logged (0 ⭐)'; }
+  sv();renMl();
+}
 function cycGut(id){const o=['⏳ Gut Check','✅ Felt Great','🌀 Mild Bloat','⚠️ Trigger'],x=S.ml.find(i=>i.id===id);if(x){x.g=o[(o.indexOf(x.g||'⏳ Gut Check')+1)%o.length];sv();renMl()}}
 function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> <span class="sub">(${x.tm})</span></span><div style="display:flex;gap:4px"><button class="sm" onclick="cycGut(${x.id})">${x.g||'⏳ Gut Check'}</button><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div></div>`).join('')}
-function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v});mealIn.value='';sv();renMl()}
-function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> (${x.tm})</span><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div>`).join('')}
+
 function addSym(){const tags=[...document.querySelectorAll('#symTags .sel')].map(x=>x.dataset.v);S.sy.unshift({id:Date.now(),st:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),j:rj.value,f:rf.value,s:rs.value,tags,n:symNote.value.trim()});document.querySelectorAll('#symTags .sel').forEach(x=>x.classList.remove('sel'));symNote.value='';sv();renSy()}
 function renSy(){symList.innerHTML=S.sy.slice(0,8).map(x=>`<div class="log" style="border-left-color:var(--ros)"><div style="display:flex;justify-content:space-between"><span class="sub">${x.st}</span><button class="sm" onclick="del('sy',${x.id},renSy)">✕</button></div><div>🦴${x.j}/10 • 🔥${x.f}/10 • 🔋${x.s}/10</div><div>${x.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${x.n?`<div class="sub">${x.n}</div>`:''}</div>`).join('')}
 function addDoc(){if(!docIn.value.trim())return;S.dc.unshift({id:Date.now(),t:docIn.value.trim(),dn:0});docIn.value='';sv();renDc()}
@@ -448,7 +456,7 @@ function restBak(){try{S=JSON.parse(bakTxt.value);sv();init();bakMod.classList.r
 function wkKey(){const d=new Date();d.setDate(d.getDate()-d.getDay());return d.toISOString().split('T')[0]}
 function renWins(){
   if(S.wk!==wkKey()){S.wk=wkKey();S.wWin=0;}
-  winPill.innerText='✨ '+(S.d.win||0)+' Today • '+(S.wWin||0)+' Wk';
+  winPill.innerText='✨ '+(S.d.win||0)+' Today • '+getStars()+' ⭐';
 }
 function saveChips(){
   S.d.bag=[...document.querySelectorAll('#bagChips .chip.sel')].map(c=>c.innerText);
@@ -466,9 +474,14 @@ function addWin(msg){
   S.d.win=(S.d.win||0)+1;
   S.wWin=(S.wWin||0)+1;
   sv();renWins();
-  if(msg)stuckTxt.innerText='🎉 '+msg+' ('+S.d.win+' today / '+S.wWin+' this week!)';
+  if(msg)stuckTxt.innerText='🎉 '+msg+' ('+S.d.win+' today / '+getStars()+' ⭐)';
 }
-function subWin(){S.d.win=Math.max(0,(S.d.win||0)-1);S.wWin=Math.max(0,(S.wWin||0)-1);sv();renWins();stuckTxt.innerText='↩️ Removed 1 accidental point.'}
+function subWin(){
+  S.d.win=Math.max(0,(S.d.win||0)-1);
+  S.wWin=Math.max(0,(S.wWin||0)-1);
+  sv();renWins();
+  stuckTxt.innerText='↩️ Undid action.';
+}
 const REWARDS = [
   { id: 'chair', name: '🪑 $30 Tall Cooking Chair (Flare Saver Goal)', cost: 30 },
   { id: 'mcd',   name: '🍨 McDonald\'s Ice Cream Sundae', cost: 15 },
@@ -485,7 +498,7 @@ function getStars(){ return Math.round((S.stars || 0) * 10) / 10; }
 
 function addStars(n){
   S.stars = Math.max(0, Math.round(((S.stars || 0) + n) * 10) / 10);
-  sv(); renShop();
+  sv(); renShop(); renWins();
 }
 
 function redeemReward(id){
@@ -526,14 +539,6 @@ const _togI=togI;togI=function(k,id,fn){
   if(!was){ addWin('Task crushed! +1 ⭐'); addStars(1); }
   else { subWin(); addStars(-1); }
 };
-
-if(typeof addMl==='function'){
-  const _addMl=addMl;addMl=function(v){
-    const txt=(v||mlIn.value||'').trim();
-    _addMl(v);
-    if(txt && !/takeout/i.test(txt)){ addWin('Home meal! +1 ⭐'); addStars(1); }
-  };
-}
 
 function togPamper(el,lbl){el.classList.toggle('sel');saveChips();if(el.classList.contains('sel')){addWin();addWin('Self-care glow up: '+lbl+'! +2 ✨');}else{subWin();subWin();}}
 function resetPamper(){document.querySelectorAll('#pamperChips .chip').forEach(c=>c.classList.remove('sel'));saveChips()}
