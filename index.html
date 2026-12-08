@@ -55,7 +55,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
         <button class="btn" style="background:#0d9488" onclick="pickTask('any')">🎲 Any Micro-Task</button>
       </div>
     </div>
-
     <div class="card">
       <div class="ch"><span>💧 Hydration & Basics</span><span class="sub">No-Colon Care</span></div>
       <div class="cnts">
@@ -64,7 +63,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
         <div class="cbox"><div class="sub">🪥 Teeth</div><div class="cval" id="c-t">0/2</div><button class="sm" onclick="adj('t',-1)">-</button> <button class="sm" onclick="adj('t',1)">+</button></div>
       </div>
     </div>
-
     <div class="card">
       <div class="ch"><span>📅 Schedule, 2 Jobs & Commute</span><button class="sm" onclick="tog('evForm')">+ Add</button></div>
       <div class="row"><input type="date" id="calD" onchange="renEv()"><button class="sm" style="flex:0 0 auto;margin-bottom:8px" onclick="setToday()">Today</button></div>
@@ -82,7 +80,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       </div>
       <div id="evList"></div>
     </div>
-
     <div class="card">
       <div class="ch"><span>🍲 Safe Meals & Snacks</span></div>
       <div class="chips">
@@ -95,7 +92,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div id="mealList"></div>
     </div>
   </section>
-
   <section id="t-body" class="tab">
     <div class="card">
       <div class="ch"><span>🩺 hEDS, Fibro & Gut Log</span></div>
@@ -123,7 +119,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
     </div>
     <div class="card"><div class="ch"><span>Recent Body Logs</span></div><div id="symList"></div></div>
   </section>
-
   <section id="t-weed" class="tab">
     <div class="card" style="border-color:var(--wed)">
       <div class="ch"><span>🌿 One-Tap Strain & Content Log</span></div>
@@ -131,13 +126,91 @@ nav{position:fixed;bottom:0;left:0;right:0;background:rgba(24,27,34,.97);border-
       <div class="chips" id="strainChips"></div>
       <input id="wStrain" placeholder="Or type strain name...">
       <div class="lbl">2. Type & Method (Tap or Type Custom)</div>
-      <div class="chips" id="wType">
-        <div class="chip w sel" data-v="Hybrid">⚖️ Hybrid</div>
-        <div class="chip w" data-v="Indica">🌙 Indica</div>
-        <div class="chip w" data-v="Sativa">☀️ Sativa</div>
-        <div class="chip w" data-v="CBD/1:1">💚 CBD</div>
-      </div>
-      <div class="chips" id="wMeth">
-        <div class="chip w sel" data-v="Flower">🚬 Flower</div>
-        <div class="chip w" data-v="Rosin/Dab">🍯 Rosin/Dab</div>
-        <div class="chip w" data-v="Vape">💨 Vape</div>
+      <div class="chips" id="wType"><div class="chip w sel" data-v="Hybrid">⚖️ Hybrid</div><div class="chip w" data-v="Indica">🌙 Indica</div><div class="chip w" data-v="Sativa">☀️ Sativa</div><div class="chip w" data-v="CBD/1:1">💚 CBD</div></div>
+      <div class="chips" id="wMeth"><div class="chip w sel" data-v="Flower">🚬 Flower</div><div class="chip w" data-v="Rosin/Dab">🍯 Rosin</div><div class="chip w" data-v="Vape">💨 Vape</div><div class="chip w" data-v="Edible">🍬 Edible</div><div class="chip w" data-v="Tincture">💧 Tincture</div></div>
+      <input id="wMethTxt" placeholder="Optional: brand, farm, or custom method...">
+      <div class="lbl">3. Effects, Terps & Relief</div>
+      <div class="chips" id="wEff"><div class="chip w" data-v="Joint Relief">🦴 Joint Relief</div><div class="chip w" data-v="Fibro Calm">🔥 Fibro Calm</div><div class="chip w" data-v="Gut/Nausea">🍲 Gut Ease</div><div class="chip w" data-v="Creative">🎥 Creative</div><div class="chip w" data-v="Focused">🧠 Focused</div><div class="chip w" data-v="Body Melt">😴 Body Melt</div><div class="chip w" data-v="Fruity">🍓 Fruity</div><div class="chip w" data-v="Gassy">⛽ Gassy</div></div>
+      <input id="wEffTxt" placeholder="Optional: type extra terpene, flavor, or vibe...">
+      <div class="lbl">4. Social Content Status</div>
+      <div class="chips" id="wStat"><div class="chip w sel" data-v="🎬 To Film">🎬 To Film</div><div class="chip w" data-v="✂️ Editing">✂️ Editing</div><div class="chip w" data-v="📱 Posted">📱 Posted</div><div class="chip w" data-v="🔒 Personal">🔒 Personal</div></div>
+      <div class="sub">⭐ Rating: <strong id="vw">4.5</strong>/5</div>
+      <input type="range" id="rw" min="1" max="5" step="0.5" value="4.5" oninput="vw.innerText=this.value">
+      <textarea id="wNote" rows="2" placeholder="Review hook, flavor, or how it hit..."></textarea>
+      <button class="btn" style="background:#16a34a" onclick="addWeed()">🌿 Save Strain Entry</button>
+    </div>
+    <div class="card"><div class="ch"><span>📚 Strain Vault</span></div><input id="wSearch" placeholder="Search strains, effects, status..." oninput="renWeed()"><div id="wList"></div></div>
+  </section>
+  <section id="t-goals" class="tab">
+    <div class="card">
+      <div class="ch"><span>🧹 Chores (ADHD Memory)</span><button class="sm" onclick="resetChores()">Reset Daily</button></div>
+      <div class="row"><input id="chIn" placeholder="New chore..."><select id="chFr" style="flex:0 0 105px"><option>Daily</option><option>Weekly</option><option>Low-Spoon</option></select></div>
+      <button class="btn" style="margin-bottom:8px" onclick="addChore()">+ Add Chore</button><div id="chList"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span>💰 Savings & Wants</span><button class="sm" onclick="tog('gForm')">+ Goal</button></div>
+      <div id="gForm" style="display:none"><input id="gName" placeholder="Goal or Want name..."><div class="row"><input type="number" id="gCur" placeholder="Saved $"><input type="number" id="gTar" placeholder="Target $"></div><button class="btn" onclick="addGoal()">Create Goal</button></div>
+      <div id="gList"></div>
+    </div>
+  </section>
+  <section id="t-joy" class="tab">
+    <div class="card">
+      <div class="ch"><span>🌱 Hobbies & Fulfillment</span></div>
+      <div class="chips"><div class="chip" onclick="hbTit.value='15-min Cozy Gaming'">🎮 Gaming</div><div class="chip" onclick="hbTit.value='Creative Photo / Video Shoot'">📸 Creative Shoot</div><div class="chip" onclick="hbTit.value='Gentle hEDS Mobility Stretch'">🧘 Gentle Stretch</div><div class="chip" onclick="hbTit.value='Doodle / Color'">🎨 Doodle</div></div>
+      <input id="hbTit" placeholder="Hobby or fulfillment goal..."><input id="hbFb" placeholder="Your feedback: did it recharge or drain you?">
+      <div class="row"><select id="hbRat"><option>✨ Loved it</option><option>🙂 Good</option><option>😐 Meh</option><option>🪫 Draining</option></select><button class="btn" onclick="addHb()">Save</button></div>
+    </div>
+    <div class="card"><div class="ch"><span>✨ Fulfillment Board</span></div><div id="hbList"></div></div>
+  </section>
+</main>
+<nav>
+  <button class="nb active" onclick="go('today','Today',this)"><span>📅</span>Today</button>
+  <button class="nb" onclick="go('body','Body & Gut',this)"><span>🩺</span>Body</button>
+  <button class="nb" onclick="go('weed','Cannabis',this)"><span>🌿</span>Weed</button>
+  <button class="nb" onclick="go('goals','Chores & $',this)"><span>🎯</span>Goals</button>
+  <button class="nb" onclick="go('joy','Fulfillment',this)"><span>✨</span>Joy</button>
+</nav>
+<div id="bakMod" class="modal"><div class="mbox"><div class="ch"><span>💾 Backup / Restore</span><button class="sm" onclick="bakMod.classList.remove('open')">✕</button></div><textarea id="bakTxt" rows="5"></textarea><div class="row"><button class="btn" onclick="copyBak()">Copy</button><button class="sm" onclick="restBak()">Restore</button></div></div></div>
+<script>
+const K='mlos_v2',td=()=>new Date().toISOString().split('T')[0];
+let S=JSON.parse(localStorage.getItem(K))||{d:{dt:td(),w:0,e:0,t:0},ev:[{id:1,dt:td(),c:'Job 1 (Local)',t:'Morning Shift',tm:'09:00',cm:'15'},{id:2,dt:td(),c:'Job 2 (Travel)',t:'Travel Shift',tm:'14:00',cm:'35'}],ml:[],sy:[],dc:[{id:1,t:'Ask GI about electrolytes & B12 absorption',dn:0},{id:2,t:'Discuss hEDS joint support/PT',dn:0}],wd:[],st:['Blue Dream','Gelato','Wedding Cake','OG Kush'],ch:[{id:1,t:'Brush teeth',f:'Daily',dn:0},{id:2,t:'Pick up 5 items near bed',f:'Low-Spoon',dn:0},{id:3,t:'Dishes / trash check',f:'Daily',dn:0}],gl:[{id:1,n:'Emergency Cushion',c:200,g:1000},{id:2,n:'Content Gear / Fun',c:50,g:200}],hb:[{id:1,t:'Film low-pressure strain review',fb:'Fun while seated',r:'✨ Loved it'}]};
+if(S.d.dt!==td())S.d={dt:td(),w:0,e:0,t:0};
+const sv=()=>localStorage.setItem(K,JSON.stringify(S)),tog=id=>{const e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none'};
+function go(id,tit,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('t-'+id).classList.add('active');document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));b.classList.add('active');ht.innerText=tit}
+function single(id){const b=document.getElementById(id);b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{b.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')})}
+function multi(id){document.getElementById(id).querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.toggle('sel'))}
+single('evCat');single('wType');single('wMeth');single('wStat');multi('symTags');multi('wEff');
+function pickTask(m){let p=['Drink 3 sips of electrolytes right now.','Brush teeth for 30 seconds (partial credit counts!).','Eat 3 crackers or a safe snack.','Rest your joints for 10 mins.'];S.ch.filter(x=>!x.dn&&(m==='any'||x.f==='Low-Spoon')).forEach(x=>p.push('Chore: '+x.t));if(m==='any')S.hb.forEach(x=>p.push('Hobby: '+x.t));stuckTxt.innerText='👉 '+p[Math.floor(Math.random()*p.length)]}
+function adj(k,v){S.d[k]=Math.max(0,(S.d[k]||0)+v);sv();renCnt()}
+function renCnt(){document.getElementById('c-w').innerText=S.d.w;document.getElementById('c-e').innerText=S.d.e;document.getElementById('c-t').innerText=S.d.t+'/2'}
+function setToday(){calD.value=td();renEv()}
+function addEv(){const c=document.querySelector('#evCat .sel')?.dataset.v||'Life';S.ev.push({id:Date.now(),dt:calD.value||td(),c,t:evTit.value.trim()||c,tm:evTm.value,cm:evCom.value.trim()});evTit.value='';evCom.value='';evForm.style.display='none';sv();renEv()}
+function renEv(){const d=calD.value||td(),l=S.ev.filter(x=>x.dt===d).sort((a,b)=>(a.tm||'').localeCompare(b.tm||''));evList.innerHTML=l.map(x=>`<div class="log"><div style="display:flex;justify-content:space-between"><span><b>${x.tm}</b> • ${x.c}</span><button class="sm" onclick="del('ev',${x.id},renEv)">✕</button></div><div><b>${x.t}</b></div>${x.cm?`<div style="color:var(--amb);font-size:12px">🚗 Leave ${x.cm}m early</div>`:''}</div>`).join('')||'<div class="sub">Nothing scheduled.</div>'}
+function addMeal(n){const v=n||mealIn.value.trim();if(!v)return;S.ml.unshift({id:Date.now(),dt:td(),tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),v});mealIn.value='';sv();renMl()}
+function renMl(){mealList.innerHTML=S.ml.filter(x=>x.dt===td()).map(x=>`<div class="item"><span>🍲 <b>${x.v}</b> (${x.tm})</span><button class="sm" onclick="del('ml',${x.id},renMl)">✕</button></div>`).join('')}
+function addSym(){const tags=[...document.querySelectorAll('#symTags .sel')].map(x=>x.dataset.v);S.sy.unshift({id:Date.now(),st:new Date().toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}),j:rj.value,f:rf.value,s:rs.value,tags,n:symNote.value.trim()});document.querySelectorAll('#symTags .sel').forEach(x=>x.classList.remove('sel'));symNote.value='';sv();renSy()}
+function renSy(){symList.innerHTML=S.sy.slice(0,8).map(x=>`<div class="log" style="border-left-color:var(--ros)"><div style="display:flex;justify-content:space-between"><span class="sub">${x.st}</span><button class="sm" onclick="del('sy',${x.id},renSy)">✕</button></div><div>🦴${x.j}/10 • 🔥${x.f}/10 • 🔋${x.s}/10</div><div>${x.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${x.n?`<div class="sub">${x.n}</div>`:''}</div>`).join('')}
+function addDoc(){if(!docIn.value.trim())return;S.dc.unshift({id:Date.now(),t:docIn.value.trim(),dn:0});docIn.value='';sv();renDc()}
+function renDc(){docList.innerHTML=S.dc.map(x=>`<div class="item ${x.dn?'done':''}"><span onclick="togI('dc',${x.id},renDc)">${x.dn?'☑':'☐'} ${x.t}</span><button class="sm" onclick="del('dc',${x.id},renDc)">✕</button></div>`).join('')}
+function renStrains(){strainChips.innerHTML=S.st.slice(0,8).map(s=>`<div class="chip w" onclick="wStrain.value='${s.replace(/'/g,"\\'")}'">🌿 ${s}</div>`).join('')}
+function addWeed(){const s=wStrain.value.trim()||'Unnamed Strain';if(wStrain.value.trim()&&!S.st.includes(s)){S.st.unshift(s);if(S.st.length>8)S.st.pop()}const tp=document.querySelector('#wType .sel')?.dataset.v||'Hybrid',bm=document.querySelector('#wMeth .sel')?.dataset.v||'Flower',mt=wMethTxt.value.trim()?`${bm} (${wMethTxt.value.trim()})`:bm,ef=[...document.querySelectorAll('#wEff .sel')].map(x=>x.dataset.v);if(wEffTxt.value.trim())ef.push(wEffTxt.value.trim());const st=document.querySelector('#wStat .sel')?.dataset.v||'🎬 To Film';S.wd.unshift({id:Date.now(),tm:new Date().toLocaleDateString(),s,tp,mt,ef,st,rt:rw.value,nt:wNote.value.trim()});wStrain.value='';wMethTxt.value='';wEffTxt.value='';wNote.value='';document.querySelectorAll('#wEff .sel').forEach(x=>x.classList.remove('sel'));sv();renStrains();renWeed()}
+function cycSt(id){const o=['🎬 To Film','✂️ Editing','📱 Posted','🔒 Personal'],x=S.wd.find(i=>i.id===id);if(x){x.st=o[(o.indexOf(x.st)+1)%o.length];sv();renWeed()}}
+function renWeed(){const q=(wSearch.value||'').toLowerCase();wList.innerHTML=S.wd.filter(x=>(x.s+x.tp+x.mt+x.ef.join()+x.st+x.nt).toLowerCase().includes(q)).map(x=>`<div class="log" style="border-left-color:var(--wed)"><div style="display:flex;justify-content:space-between"><span class="sub">${x.tm} • ⭐${x.rt}/5</span><button class="sm" onclick="del('wd',${x.id},renWeed)">✕</button></div><div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0"><b style="color:#bbf7d0">${x.s}</b><button class="sm" onclick="cycSt(${x.id})">${x.st} ↻</button></div><div class="sub">${x.tp} • ${x.mt}</div><div>${x.ef.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${x.nt?`<div style="margin-top:4px;font-style:italic">"${x.nt}"</div>`:''}</div>`).join('')}
+function addChore(){if(!chIn.value.trim())return;S.ch.unshift({id:Date.now(),t:chIn.value.trim(),f:chFr.value,dn:0});chIn.value='';sv();renCh()}
+function resetChores(){S.ch.forEach(x=>{if(x.f!=='Weekly')x.dn=0});sv();renCh()}
+function renCh(){chList.innerHTML=S.ch.map(x=>`<div class="item ${x.dn?'done':''}"><span onclick="togI('ch',${x.id},renCh)">${x.dn?'☑':'☐'} ${x.t} <span class="tag">${x.f}</span></span><button class="sm" onclick="del('ch',${x.id},renCh)">✕</button></div>`).join('')}
+function addGoal(){if(!gName.value.trim())return;S.gl.push({id:Date.now(),n:gName.value.trim(),c:+gCur.value||0,g:+gTar.value||100});gName.value='';gCur.value='';gTar.value='';gForm.style.display='none';sv();renGl()}
+function add$(id,a){const x=S.gl.find(i=>i.id===id);if(x){x.c=Math.max(0,x.c+a);sv();renGl()}}
+function renGl(){gList.innerHTML=S.gl.map(x=>{const p=Math.min(100,Math.round(x.c/x.g*100));return`<div class="log" style="border-left-color:var(--grn)"><div style="display:flex;justify-content:space-between"><b>${x.n}</b><button class="sm" onclick="del('gl',${x.id},renGl)">✕</button></div><div>$${x.c} / $${x.g} (${p}%)</div><div class="prog"><div class="pfill" style="width:${p}%"></div></div><button class="sm" onclick="add$(${x.id},5)">+$5</button> <button class="sm" onclick="add$(${x.id},20)">+$20</button> <button class="sm" onclick="add$(${x.id},-10)">-$10</button></div>`}).join('')}
+function addHb(){if(!hbTit.value.trim())return;S.hb.unshift({id:Date.now(),t:hbTit.value.trim(),fb:hbFb.value.trim(),r:hbRat.value});hbTit.value='';hbFb.value='';sv();renHb()}
+function renHb(){hbList.innerHTML=S.hb.map(x=>`<div class="log" style="border-left-color:var(--amb)"><div style="display:flex;justify-content:space-between"><span>${x.r}</span><button class="sm" onclick="del('hb',${x.id},renHb)">✕</button></div><b>${x.t}</b>${x.fb?`<div class="sub">${x.fb}</div>`:''}</div>`).join('')}
+function togI(k,id,fn){const x=S[k].find(i=>i.id===id);if(x){x.dn=!x.dn;sv();fn()}}
+function del(k,id,fn){S[k]=S[k].filter(i=>i.id!==id);sv();fn()}
+function openBak(){bakTxt.value=JSON.stringify(S);bakMod.classList.add('open')}
+function copyBak(){bakTxt.select();navigator.clipboard.writeText(bakTxt.value)}
+function restBak(){try{S=JSON.parse(bakTxt.value);sv();init();bakMod.classList.remove('open')}catch(e){alert('Invalid text')}}
+function init(){ds.innerText=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});calD.value=td();renCnt();renEv();renMl();renSy();renDc();renStrains();renWeed();renCh();renGl();renHb()}
+init();
+</script>
+</body>
+</html>
